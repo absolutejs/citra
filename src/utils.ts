@@ -391,3 +391,41 @@ export const normalizeProviderIdentity = ({
 
 	return setPropInIdentity(normalizedIdentity, canonicalKeys, subject);
 };
+
+// Tenant hosts come from whoever configures the client, so each is checked
+// to stay on the provider's own domain before a request is sent there.
+const TENANT_LABEL = /^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/i;
+
+export const tenantOrigin = (label: string, domain: string) => {
+	if (!TENANT_LABEL.test(label) || label.includes('..'))
+		throw new Error(`Invalid ${domain} tenant: ${label}`);
+
+	return `https://${label.toLowerCase()}.${domain}`;
+};
+
+const SHOPIFY_SHOP = /^[a-z0-9][a-z0-9-]*$/i;
+
+export const shopifyOrigin = (shop: string) => {
+	const name = shop.toLowerCase().replace(/\.myshopify\.com$/, '');
+	if (!SHOPIFY_SHOP.test(name))
+		throw new Error(`Invalid Shopify shop: ${shop}`);
+
+	return `https://${name}.myshopify.com`;
+};
+
+const DATABRICKS_DOMAINS = [
+	'.cloud.databricks.com',
+	'.gcp.databricks.com',
+	'.azuredatabricks.net'
+];
+
+export const databricksOrigin = (host: string) => {
+	const url = new URL(host.includes('://') ? host : `https://${host}`);
+	const allowed = DATABRICKS_DOMAINS.some((domain) =>
+		url.hostname.endsWith(domain)
+	);
+	if (url.protocol !== 'https:' || !allowed || url.port !== '')
+		throw new Error(`Invalid Databricks workspace host: ${host}`);
+
+	return url.origin;
+};

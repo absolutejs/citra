@@ -20,6 +20,9 @@ type ProfileRequestConfig<Credentials = AnyProviderCredentials> = {
 	// providers whose token-info endpoint is keyed by the token itself (e.g.
 	// HubSpot's GET /oauth/v1/access-tokens/{token}), not a Bearer header.
 	authIn: 'header' | 'query' | 'path' | 'body';
+	// The Authorization scheme for header auth. Defaults to `Bearer`;
+	// Mailchimp's metadata endpoint wants `OAuth`.
+	authScheme?: string;
 	tokenParamName?: string;
 	includeClientCredentials?: boolean;
 	validateResponse?: (value: unknown) => void;
@@ -770,54 +773,246 @@ type ZoomOAuth2Credentials = {
 	redirectUri: string;
 };
 
+type AirtableOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+};
+type AsanaOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+};
+type BasecampOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+};
+type ClickupOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+};
+type DocusignOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+	environment: 'sandbox' | 'production';
+};
+type FreshbooksOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+};
+type HarvestOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+};
+type KlaviyoOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+};
+type MailchimpOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+};
+type MiroOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+};
+type MoneybirdOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+};
+type PosthogOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+};
+type SplitwiseOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+};
+type TodoistOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+};
+type TypeformOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+};
+type WordpresscomOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+};
+type WrikeOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+};
+type BamboohrOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+	companyDomain: string;
+};
+type DatabricksOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+	host: string;
+};
+type EventbriteOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+};
+type GorgiasOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+	subdomain: string;
+};
+type GumroadOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+};
+type HuggingfaceOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+};
+type IntercomOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+	region?: 'us' | 'eu' | 'au';
+};
+type PagerdutyOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+};
+type PrintfulOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+};
+type SentryOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+};
+type ShippoOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+};
+type ShopifyOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+	shop: string;
+};
+type SnowflakeOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+	account: string;
+};
+type SquareOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+	environment: 'sandbox' | 'production';
+};
+type SupabaseOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+};
+type ZendeskOAuth2Credentials = {
+	clientId: string;
+	clientSecret: string;
+	redirectUri: string;
+	subdomain: string;
+};
+
 export type CredentialsMap = {
 	'42': FortyTwoOAuth2Credentials;
 	absolutejs: AbsoluteJSOAuth2Credentials;
+	airtable: AirtableOAuth2Credentials;
 	amazoncognito: AmazonCognitoOAuth2Credentials;
 	anilist: AniListOAuth2Credentials;
 	apple: AppleOAuth2Credentials;
+	asana: AsanaOAuth2Credentials;
+	atlassian: AtlassianOAuth2Credentials;
 	attio: AttioOAuth2Credentials;
 	auth0: Auth0OAuth2Credentials;
 	authentik: AuthentikOAuth2Credentials;
 	autodesk: AutodeskOAuth2Credentials;
 	azureadb2c: AzureAdB2COAuth2Credentials;
-	atlassian: AtlassianOAuth2Credentials;
+	bamboohr: BamboohrOAuth2Credentials;
+	basecamp: BasecampOAuth2Credentials;
 	battlenet: BattlenetOAuth2Credentials;
 	bitbucket: BitbucketOAuth2Credentials;
 	box: BoxOAuth2Credentials;
 	bungie: BungieOAuth2Credentials;
 	calendly: CalendlyOAuth2Credentials;
+	clickup: ClickupOAuth2Credentials;
 	close: CloseOAuth2Credentials;
 	coinbase: CoinbaseOAuth2Credentials;
+	databricks: DatabricksOAuth2Credentials;
 	discord: DiscordOAuth2Credentials;
+	docusign: DocusignOAuth2Credentials;
 	donationalerts: DonationAlertsOAuth2Credentials;
 	dribbble: DribbbleOAuth2Credentials;
 	dropbox: DropboxOAuth2Credentials;
 	epicgames: EpicGamesOAuth2Credentials;
 	etsy: EtsyOAuth2Credentials;
+	eventbrite: EventbriteOAuth2Credentials;
 	facebook: FacebookOAuth2Credentials;
 	figma: FigmaOAuth2Credentials;
+	freshbooks: FreshbooksOAuth2Credentials;
 	gitea: GiteaOAuth2Credentials;
 	github: GitHubOAuth2Credentials;
 	gitlab: GitLabOAuth2Credentials;
 	gohighlevel: GoHighLevelOAuth2Credentials;
 	google: GoogleOAuth2Credentials;
+	gorgias: GorgiasOAuth2Credentials;
+	gumroad: GumroadOAuth2Credentials;
+	harvest: HarvestOAuth2Credentials;
 	hubspot: HubSpotOAuth2Credentials;
+	huggingface: HuggingfaceOAuth2Credentials;
+	intercom: IntercomOAuth2Credentials;
 	intuit: IntuitOAuth2Credentials;
-	procore: ProcoreOAuth2Credentials;
 	kakao: KakaoOAuth2Credentials;
 	keycloak: KeycloakOAuth2Credentials;
 	kick: KickOAuth2Credentials;
+	klaviyo: KlaviyoOAuth2Credentials;
 	lichess: LichessOAuth2Credentials;
 	line: LINEOAuth2Credentials;
 	linear: LinearOAuth2Credentials;
 	linkedin: LinkedInOAuth2Credentials;
+	mailchimp: MailchimpOAuth2Credentials;
 	mastodon: MastodonOAuth2Credentials;
 	mercadolibre: MercadoLibreOAuth2Credentials;
 	mercadopago: MercadoPagoOAuth2Credentials;
 	microsoftentraexternalid: MicrosoftEntraExternalIdOAuth2Credentials;
 	microsoftentraid: MicrosoftEntraIdOAuth2Credentials;
+	miro: MiroOAuth2Credentials;
 	monday: MondayOAuth2Credentials;
+	moneybird: MoneybirdOAuth2Credentials;
 	myanimelist: MyAnimeListOAuth2Credentials;
 	naver: NaverOAuth2Credentials;
 	neon: NeonOAuth2Credentials;
@@ -825,31 +1020,47 @@ export type CredentialsMap = {
 	okta: OktaOAuth2Credentials;
 	onspark: OnSparkOAuth2Credentials;
 	osu: OsuOAuth2Credentials;
+	pagerduty: PagerdutyOAuth2Credentials;
 	patreon: PatreonOAuth2Credentials;
 	pipedrive: PipedriveOAuth2Credentials;
 	polar: PolarOAuth2Credentials;
 	polaraccesslink: PolarAccessLinkOAuth2Credentials;
 	polarteampro: PolarTeamProOAuthOAuth2Credentials;
+	posthog: PosthogOAuth2Credentials;
+	printful: PrintfulOAuth2Credentials;
+	procore: ProcoreOAuth2Credentials;
 	reddit: RedditOAuth2Credentials;
 	roblox: RobloxOAuth2Credentials;
 	salesforce: SalesforceOAuth2Credentials;
+	sentry: SentryOAuth2Credentials;
 	shikimori: ShikimoriOAuth2Credentials;
+	shippo: ShippoOAuth2Credentials;
+	shopify: ShopifyOAuth2Credentials;
 	slack: SlackOAuth2Credentials;
 	slackuser: SlackOAuth2Credentials;
+	snowflake: SnowflakeOAuth2Credentials;
+	splitwise: SplitwiseOAuth2Credentials;
 	spotify: SpotifyOAuth2Credentials;
+	square: SquareOAuth2Credentials;
 	startgg: StartGGOAuth2Credentials;
 	strava: StravaOAuth2Credentials;
+	supabase: SupabaseOAuth2Credentials;
 	synology: SynologyOAuth2Credentials;
 	tiktok: TikTokOAuth2Credentials;
 	tiltify: TiltifyOAuth2Credentials;
+	todoist: TodoistOAuth2Credentials;
 	tumblr: TumblrOAuth2Credentials;
 	twitch: TwitchOAuth2Credentials;
 	twitter: TwitterOAuth2Credentials;
+	typeform: TypeformOAuth2Credentials;
 	vk: VKOAuth2Credentials;
 	withings: WithingsOAuth2Credentials;
+	wordpresscom: WordpresscomOAuth2Credentials;
 	workos: WorkOSOAuth2Credentials;
+	wrike: WrikeOAuth2Credentials;
 	yahoo: YahooOAuth2Credentials;
 	yandex: YandexOAuth2Credentials;
+	zendesk: ZendeskOAuth2Credentials;
 	zoho: ZohoOAuth2Credentials;
 	zoom: ZoomOAuth2Credentials;
 };

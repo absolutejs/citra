@@ -9,11 +9,20 @@ import {
 } from './types';
 import {
 	assertWithingsSuccess,
+	databricksOrigin,
 	encodeBase64,
-	getWithingsSignatureParams
+	getWithingsSignatureParams,
+	shopifyOrigin,
+	tenantOrigin
 } from './utils';
 
 export const defineProviders: DefineProviders = (providers) => providers;
+
+const INTERCOM_AUTHORIZATION_URLS = {
+	au: 'https://app.au.intercom.com/oauth',
+	eu: 'https://app.eu.intercom.com/oauth',
+	us: 'https://app.intercom.com/oauth'
+} as const;
 
 export const providers = defineProviders({
 	'42': {
@@ -72,6 +81,27 @@ export const providers = defineProviders({
 			encoding: 'application/x-www-form-urlencoded',
 			url: (config) =>
 				`https://${config.baseURL ?? 'absolutejs.ai'}/oauth2/token`
+		}
+	},
+	airtable: {
+		authorizationUrl: 'https://airtable.com/oauth2/v1/authorize',
+		email: ['email'],
+		isOIDC: false,
+		isRefreshable: true,
+		PKCEMethod: 'S256',
+		profileRequest: {
+			authIn: 'header',
+			encoding: 'application/json',
+			method: 'GET',
+			url: 'https://api.airtable.com/v0/meta/whoami'
+		},
+		scopeRequired: true,
+		subject: ['id'],
+		subjectType: 'string',
+		tokenRequest: {
+			authIn: 'header',
+			encoding: 'application/x-www-form-urlencoded',
+			url: 'https://airtable.com/oauth2/v1/token'
 		}
 	},
 	amazoncognito: {
@@ -150,6 +180,36 @@ export const providers = defineProviders({
 			authIn: 'body',
 			encoding: 'application/x-www-form-urlencoded',
 			url: 'https://appleid.apple.com/auth/token'
+		}
+	},
+	asana: {
+		authorizationUrl: 'https://app.asana.com/-/oauth_authorize',
+		email: ['data', 'email'],
+		fullName: ['data', 'name'],
+		isOIDC: false,
+		isRefreshable: true,
+		PKCEMethod: 'S256',
+		profileRequest: {
+			authIn: 'header',
+			encoding: 'application/json',
+			method: 'GET',
+			url: 'https://app.asana.com/api/1.0/users/me'
+		},
+		revocationRequest: {
+			authIn: 'body',
+			encoding: 'application/x-www-form-urlencoded',
+			inputSource: 'refreshToken',
+			tokenParamName: 'token',
+			url: 'https://app.asana.com/-/oauth_revoke'
+		},
+		// An app registered with full permissions may not name scopes.
+		scopeRequired: false,
+		subject: ['data', 'gid'],
+		subjectType: 'string',
+		tokenRequest: {
+			authIn: 'body',
+			encoding: 'application/x-www-form-urlencoded',
+			url: 'https://app.asana.com/-/oauth_token'
 		}
 	},
 	atlassian: {
@@ -289,6 +349,47 @@ export const providers = defineProviders({
 				`https://${config.tenantSubdomain}.b2clogin.com/${config.tenantSubdomain}.onmicrosoft.com/${config.policy}/oauth2/v2.0/token`
 		}
 	},
+	bamboohr: {
+		authorizationUrl: (config) =>
+			`${tenantOrigin(config.companyDomain, 'bamboohr.com')}/authorize.php`,
+		createAuthorizationURLSearchParams: { request: 'authorize' },
+		isOIDC: false,
+		// Refresh tokens come only with the `offline_access` scope.
+		isRefreshable: true,
+		scopeRequired: true,
+		subject: [],
+		subjectType: 'string',
+		tokenRequest: {
+			authIn: 'body',
+			encoding: 'application/json',
+			url: (config) =>
+				`${tenantOrigin(config.companyDomain, 'bamboohr.com')}/token.php?request=token`
+		}
+	},
+	basecamp: {
+		// 37signals Launchpad (OAuth draft 5): `type` stands in for grant_type.
+		authorizationUrl: 'https://launchpad.37signals.com/authorization/new',
+		createAuthorizationURLSearchParams: { type: 'web_server' },
+		email: ['identity', 'email_address'],
+		isOIDC: false,
+		isRefreshable: true,
+		profileRequest: {
+			authIn: 'header',
+			encoding: 'application/json',
+			method: 'GET',
+			url: 'https://launchpad.37signals.com/authorization.json'
+		},
+		refreshAccessTokenBody: { type: 'refresh' },
+		scopeRequired: false,
+		subject: ['identity', 'id'],
+		subjectType: 'number',
+		tokenRequest: {
+			authIn: 'body',
+			encoding: 'application/x-www-form-urlencoded',
+			url: 'https://launchpad.37signals.com/authorization/token'
+		},
+		validateAuthorizationCodeBody: { type: 'web_server' }
+	},
 	battlenet: {
 		authorizationUrl: 'https://oauth.battle.net/authorize',
 		isOIDC: true,
@@ -400,6 +501,30 @@ export const providers = defineProviders({
 			url: 'https://auth.calendly.com/oauth/token'
 		}
 	},
+	clickup: {
+		// Tokens do not expire and there is no refresh grant; the person picks
+		// the Workspaces at consent instead of scopes.
+		authorizationUrl: 'https://app.clickup.com/api',
+		email: ['user', 'email'],
+		fullName: ['user', 'username'],
+		isOIDC: false,
+		isRefreshable: false,
+		picture: ['user', 'profilePicture'],
+		profileRequest: {
+			authIn: 'header',
+			encoding: 'application/json',
+			method: 'GET',
+			url: 'https://api.clickup.com/api/v2/user'
+		},
+		scopeRequired: false,
+		subject: ['user', 'id'],
+		subjectType: 'number',
+		tokenRequest: {
+			authIn: 'body',
+			encoding: 'application/json',
+			url: 'https://api.clickup.com/api/v2/oauth/token'
+		}
+	},
 	close: {
 		authorizationUrl: 'https://app.close.com/oauth2/authorize/',
 		isOIDC: false,
@@ -438,6 +563,22 @@ export const providers = defineProviders({
 			url: 'https://api.coinbase.com/oauth/token'
 		}
 	},
+	databricks: {
+		// Each customer registers the app on their own account or workspace.
+		authorizationUrl: (config) =>
+			`${databricksOrigin(config.host)}/oidc/v1/authorize`,
+		isOIDC: true,
+		isRefreshable: true,
+		PKCEMethod: 'S256',
+		scopeRequired: true,
+		subject: [],
+		subjectType: 'string',
+		tokenRequest: {
+			authIn: 'body',
+			encoding: 'application/x-www-form-urlencoded',
+			url: (config) => `${databricksOrigin(config.host)}/oidc/v1/token`
+		}
+	},
 	discord: {
 		authorizationUrl: 'https://discord.com/api/oauth2/authorize',
 		email: ['email'],
@@ -458,6 +599,37 @@ export const providers = defineProviders({
 			authIn: 'body',
 			encoding: 'application/x-www-form-urlencoded',
 			url: 'https://discord.com/api/oauth2/token'
+		}
+	},
+	docusign: {
+		authorizationUrl: (config) =>
+			config.environment === 'production'
+				? 'https://account.docusign.com/oauth/auth'
+				: 'https://account-d.docusign.com/oauth/auth',
+		email: ['email'],
+		fullName: ['name'],
+		isOIDC: false,
+		isRefreshable: true,
+		PKCEMethod: 'S256',
+		profileRequest: {
+			authIn: 'header',
+			encoding: 'application/json',
+			method: 'GET',
+			url: (config) =>
+				config.environment === 'production'
+					? 'https://account.docusign.com/oauth/userinfo'
+					: 'https://account-d.docusign.com/oauth/userinfo'
+		},
+		scopeRequired: true,
+		subject: ['sub'],
+		subjectType: 'string',
+		tokenRequest: {
+			authIn: 'header',
+			encoding: 'application/x-www-form-urlencoded',
+			url: (config) =>
+				config.environment === 'production'
+					? 'https://account.docusign.com/oauth/token'
+					: 'https://account-d.docusign.com/oauth/token'
 		}
 	},
 	donationalerts: {
@@ -566,6 +738,28 @@ export const providers = defineProviders({
 			url: 'https://api.etsy.com/v3/public/oauth/token'
 		}
 	},
+	eventbrite: {
+		// Tokens are long-lived; there is no refresh grant.
+		authorizationUrl: 'https://www.eventbrite.com/oauth/authorize',
+		email: ['emails', '0', 'email'],
+		fullName: ['name'],
+		isOIDC: false,
+		isRefreshable: false,
+		profileRequest: {
+			authIn: 'header',
+			encoding: 'application/json',
+			method: 'GET',
+			url: 'https://www.eventbriteapi.com/v3/users/me/'
+		},
+		scopeRequired: false,
+		subject: ['id'],
+		subjectType: 'string',
+		tokenRequest: {
+			authIn: 'body',
+			encoding: 'application/x-www-form-urlencoded',
+			url: 'https://www.eventbrite.com/oauth/token'
+		}
+	},
 	facebook: {
 		authorizationUrl: 'https://www.facebook.com/v16.0/dialog/oauth',
 		email: ['email'],
@@ -616,6 +810,33 @@ export const providers = defineProviders({
 			authIn: 'body',
 			encoding: 'application/x-www-form-urlencoded',
 			url: 'https://api.figma.com/v1/oauth/token'
+		}
+	},
+	freshbooks: {
+		authorizationUrl: 'https://auth.freshbooks.com/oauth/authorize/',
+		email: ['email'],
+		isOIDC: false,
+		isRefreshable: true,
+		profileRequest: {
+			authIn: 'header',
+			encoding: 'application/json',
+			method: 'GET',
+			url: 'https://api.freshbooks.com/auth/api/v1/users/me'
+		},
+		revocationRequest: {
+			authIn: 'body',
+			encoding: 'application/json',
+			tokenParamName: 'token',
+			url: 'https://api.freshbooks.com/auth/oauth/revoke'
+		},
+		// Scopes are fixed on the app, not requested at authorization.
+		scopeRequired: false,
+		subject: ['id'],
+		subjectType: 'number',
+		tokenRequest: {
+			authIn: 'body',
+			encoding: 'application/json',
+			url: 'https://api.freshbooks.com/auth/oauth/token'
 		}
 	},
 	gitea: {
@@ -756,6 +977,66 @@ export const providers = defineProviders({
 			url: 'https://oauth2.googleapis.com/token'
 		}
 	},
+	gorgias: {
+		// Identity comes only in the id_token; refresh needs the `offline` scope.
+		authorizationUrl: (config) =>
+			`${tenantOrigin(config.subdomain, 'gorgias.com')}/oauth/authorize`,
+		isOIDC: true,
+		isRefreshable: true,
+		scopeRequired: true,
+		subject: ['sub'],
+		subjectType: 'string',
+		tokenRequest: {
+			authIn: 'header',
+			encoding: 'application/x-www-form-urlencoded',
+			url: (config) =>
+				`${tenantOrigin(config.subdomain, 'gorgias.com')}/oauth/token`
+		}
+	},
+	gumroad: {
+		// Access tokens do not expire.
+		authorizationUrl: 'https://gumroad.com/oauth/authorize',
+		email: ['user', 'email'],
+		fullName: ['user', 'name'],
+		isOIDC: false,
+		isRefreshable: true,
+		profileRequest: {
+			authIn: 'header',
+			encoding: 'application/json',
+			method: 'GET',
+			url: 'https://api.gumroad.com/v2/user'
+		},
+		scopeRequired: false,
+		subject: ['user', 'user_id'],
+		subjectType: 'string',
+		tokenRequest: {
+			authIn: 'body',
+			encoding: 'application/x-www-form-urlencoded',
+			url: 'https://api.gumroad.com/oauth/token'
+		}
+	},
+	harvest: {
+		authorizationUrl: 'https://id.getharvest.com/oauth2/authorize',
+		email: ['user', 'email'],
+		isOIDC: false,
+		isRefreshable: true,
+		profileRequest: {
+			authIn: 'header',
+			encoding: 'application/json',
+			// Harvest refuses API requests without a User-Agent.
+			headers: { 'User-Agent': 'citra' },
+			method: 'GET',
+			url: 'https://id.getharvest.com/api/v2/accounts'
+		},
+		scopeRequired: false,
+		subject: ['user', 'id'],
+		subjectType: 'number',
+		tokenRequest: {
+			authIn: 'body',
+			encoding: 'application/x-www-form-urlencoded',
+			url: 'https://id.getharvest.com/api/v2/oauth2/token'
+		}
+	},
 	hubspot: {
 		authorizationUrl: 'https://app.hubspot.com/oauth/authorize',
 		isOIDC: false,
@@ -811,6 +1092,54 @@ export const providers = defineProviders({
 			authIn: 'body',
 			encoding: 'application/x-www-form-urlencoded',
 			url: 'https://api.hubapi.com/oauth/2026-09/token'
+		}
+	},
+	huggingface: {
+		authorizationUrl: 'https://huggingface.co/oauth/authorize',
+		email: ['email'],
+		fullName: ['name'],
+		isOIDC: true,
+		isRefreshable: true,
+		picture: ['picture'],
+		PKCEMethod: 'S256',
+		profileRequest: {
+			authIn: 'header',
+			encoding: 'application/json',
+			method: 'GET',
+			url: 'https://huggingface.co/oauth/userinfo'
+		},
+		scopeRequired: true,
+		subject: ['sub'],
+		subjectType: 'string',
+		tokenRequest: {
+			authIn: 'body',
+			encoding: 'application/x-www-form-urlencoded',
+			url: 'https://huggingface.co/oauth/token'
+		}
+	},
+	intercom: {
+		// The consent page lives in the workspace's region; tokens are
+		// long-lived and scopes are fixed on the app.
+		authorizationUrl: (config: {
+			region?: keyof typeof INTERCOM_AUTHORIZATION_URLS;
+		}) => INTERCOM_AUTHORIZATION_URLS[config.region ?? 'us'],
+		email: ['email'],
+		fullName: ['name'],
+		isOIDC: false,
+		isRefreshable: false,
+		profileRequest: {
+			authIn: 'header',
+			encoding: 'application/json',
+			method: 'GET',
+			url: 'https://api.intercom.io/me'
+		},
+		scopeRequired: false,
+		subject: ['id'],
+		subjectType: 'string',
+		tokenRequest: {
+			authIn: 'body',
+			encoding: 'application/x-www-form-urlencoded',
+			url: 'https://api.intercom.io/auth/eagle/token'
 		}
 	},
 	intuit: {
@@ -920,6 +1249,38 @@ export const providers = defineProviders({
 			url: 'https://id.kick.com/oauth/token'
 		}
 	},
+	klaviyo: {
+		authorizationUrl: 'https://www.klaviyo.com/oauth/authorize',
+		isOIDC: false,
+		isRefreshable: true,
+		PKCEMethod: 'S256',
+		// Klaviyo identifies the connected account, not a person.
+		profileRequest: {
+			authIn: 'header',
+			encoding: 'application/json',
+			headers: {
+				accept: 'application/vnd.api+json',
+				revision: '2024-10-15'
+			},
+			method: 'GET',
+			url: 'https://a.klaviyo.com/api/accounts'
+		},
+		revocationRequest: {
+			authIn: 'body',
+			encoding: 'application/x-www-form-urlencoded',
+			inputSource: 'refreshToken',
+			tokenParamName: 'token',
+			url: 'https://a.klaviyo.com/oauth/revoke'
+		},
+		scopeRequired: true,
+		subject: ['data', '0', 'id'],
+		subjectType: 'string',
+		tokenRequest: {
+			authIn: 'header',
+			encoding: 'application/x-www-form-urlencoded',
+			url: 'https://a.klaviyo.com/oauth/token'
+		}
+	},
 	lichess: {
 		authorizationUrl: 'https://lichess.org/oauth/authorize',
 		isOIDC: false,
@@ -1009,6 +1370,29 @@ export const providers = defineProviders({
 			authIn: 'body',
 			encoding: 'application/x-www-form-urlencoded',
 			url: 'https://www.linkedin.com/oauth/v2/accessToken'
+		}
+	},
+	mailchimp: {
+		// Tokens never expire. The metadata answer names the account's data
+		// center (`dc`, `api_endpoint`), which every API call goes to.
+		authorizationUrl: 'https://login.mailchimp.com/oauth2/authorize',
+		email: ['login', 'email'],
+		isOIDC: false,
+		isRefreshable: false,
+		profileRequest: {
+			authIn: 'header',
+			authScheme: 'OAuth',
+			encoding: 'application/json',
+			method: 'GET',
+			url: 'https://login.mailchimp.com/oauth2/metadata'
+		},
+		scopeRequired: false,
+		subject: ['user_id'],
+		subjectType: 'number',
+		tokenRequest: {
+			authIn: 'body',
+			encoding: 'application/x-www-form-urlencoded',
+			url: 'https://login.mailchimp.com/oauth2/token'
 		}
 	},
 	mastodon: {
@@ -1116,6 +1500,26 @@ export const providers = defineProviders({
 				`https://login.microsoftonline.com/${config.tenantId}/oauth2/v2.0/token`
 		}
 	},
+	miro: {
+		authorizationUrl: 'https://miro.com/oauth/authorize',
+		fullName: ['user', 'name'],
+		isOIDC: false,
+		isRefreshable: true,
+		profileRequest: {
+			authIn: 'header',
+			encoding: 'application/json',
+			method: 'GET',
+			url: 'https://api.miro.com/v1/oauth-token'
+		},
+		scopeRequired: false,
+		subject: ['user', 'id'],
+		subjectType: 'string',
+		tokenRequest: {
+			authIn: 'body',
+			encoding: 'application/x-www-form-urlencoded',
+			url: 'https://api.miro.com/v1/oauth/token'
+		}
+	},
 	monday: {
 		authorizationUrl: 'https://auth.monday.com/oauth2/authorize',
 		isOIDC: false,
@@ -1139,6 +1543,27 @@ export const providers = defineProviders({
 			authIn: 'body',
 			encoding: 'application/x-www-form-urlencoded',
 			url: 'https://auth.monday.com/oauth2/token'
+		}
+	},
+	moneybird: {
+		// No person endpoint: a connection is to the administrations the
+		// token can reach.
+		authorizationUrl: 'https://moneybird.com/oauth/authorize',
+		isOIDC: false,
+		isRefreshable: true,
+		revocationRequest: {
+			authIn: 'body',
+			encoding: 'application/x-www-form-urlencoded',
+			tokenParamName: 'token',
+			url: 'https://moneybird.com/oauth/revoke'
+		},
+		scopeRequired: false,
+		subject: [],
+		subjectType: 'string',
+		tokenRequest: {
+			authIn: 'body',
+			encoding: 'application/x-www-form-urlencoded',
+			url: 'https://moneybird.com/oauth/token'
 		}
 	},
 	myanimelist: {
@@ -1312,6 +1737,20 @@ export const providers = defineProviders({
 			url: 'https://osu.ppy.sh/oauth/token'
 		}
 	},
+	pagerduty: {
+		authorizationUrl: 'https://identity.pagerduty.com/oauth/authorize',
+		isOIDC: true,
+		isRefreshable: true,
+		PKCEMethod: 'S256',
+		scopeRequired: true,
+		subject: ['user_id'],
+		subjectType: 'string',
+		tokenRequest: {
+			authIn: 'body',
+			encoding: 'application/x-www-form-urlencoded',
+			url: 'https://identity.pagerduty.com/oauth/token'
+		}
+	},
 	patreon: {
 		authorizationUrl: 'https://www.patreon.com/oauth2/authorize',
 		isOIDC: false,
@@ -1416,6 +1855,44 @@ export const providers = defineProviders({
 			authIn: 'header',
 			encoding: 'application/x-www-form-urlencoded',
 			url: 'https://auth.polar.com/oauth/token'
+		}
+	},
+	posthog: {
+		authorizationUrl: 'https://oauth.posthog.com/oauth/authorize/',
+		email: ['email'],
+		isOIDC: true,
+		isRefreshable: true,
+		PKCEMethod: 'S256',
+		profileRequest: {
+			authIn: 'header',
+			encoding: 'application/json',
+			method: 'GET',
+			url: 'https://oauth.posthog.com/oauth/userinfo/'
+		},
+		scopeRequired: true,
+		subject: ['sub'],
+		subjectType: 'string',
+		tokenRequest: {
+			authIn: 'body',
+			encoding: 'application/x-www-form-urlencoded',
+			url: 'https://oauth.posthog.com/oauth/token/'
+		}
+	},
+	printful: {
+		// Printful names the redirect `redirect_url`.
+		authorizationUrl: 'https://www.printful.com/oauth/authorize',
+		createAuthorizationURLSearchParams: (config) => ({
+			redirect_url: config.redirectUri
+		}),
+		isOIDC: false,
+		isRefreshable: true,
+		scopeRequired: false,
+		subject: [],
+		subjectType: 'string',
+		tokenRequest: {
+			authIn: 'body',
+			encoding: 'application/x-www-form-urlencoded',
+			url: 'https://www.printful.com/oauth/token'
 		}
 	},
 	procore: {
@@ -1530,6 +2007,23 @@ export const providers = defineProviders({
 			url: 'https://login.salesforce.com/services/oauth2/token'
 		}
 	},
+	sentry: {
+		authorizationUrl: 'https://sentry.io/oauth/authorize/',
+		email: ['user', 'email'],
+		fullName: ['user', 'name'],
+		isOIDC: false,
+		isRefreshable: true,
+		PKCEMethod: 'S256',
+		scopeRequired: true,
+		subject: ['user', 'id'],
+		subjectBySource: { tokenResponse: ['user', 'id'] },
+		subjectType: 'string',
+		tokenRequest: {
+			authIn: 'body',
+			encoding: 'application/x-www-form-urlencoded',
+			url: 'https://sentry.io/oauth/token/'
+		}
+	},
 	shikimori: {
 		authorizationUrl: 'https://shikimori.org/oauth/authorize',
 		isOIDC: false,
@@ -1548,6 +2042,39 @@ export const providers = defineProviders({
 			encoding: 'application/x-www-form-urlencoded',
 			url: 'https://shikimori.org/oauth/token'
 		}
+	},
+	shippo: {
+		// Partner credentials come from Shippo; tokens never expire.
+		authorizationUrl: 'https://goshippo.com/oauth/authorize',
+		isOIDC: false,
+		isRefreshable: false,
+		scopeRequired: false,
+		subject: [],
+		subjectType: 'string',
+		tokenRequest: {
+			authIn: 'body',
+			encoding: 'application/x-www-form-urlencoded',
+			url: 'https://goshippo.com/oauth/access_token'
+		}
+	},
+	shopify: {
+		// Per store. `expiring=1` asks for expiring offline tokens, which
+		// Shopify requires of new public apps. The shop is the identity.
+		authorizationUrl: (config) =>
+			`${shopifyOrigin(config.shop)}/admin/oauth/authorize`,
+		isOIDC: false,
+		isRefreshable: true,
+		scopeDelimiter: ',',
+		scopeRequired: true,
+		subject: [],
+		subjectType: 'string',
+		tokenRequest: {
+			authIn: 'body',
+			encoding: 'application/x-www-form-urlencoded',
+			url: (config) =>
+				`${shopifyOrigin(config.shop)}/admin/oauth/access_token`
+		},
+		validateAuthorizationCodeBody: { expiring: '1' }
 	},
 	slack: {
 		authorizationUrl: 'https://slack.com/openid/connect/authorize',
@@ -1606,6 +2133,45 @@ export const providers = defineProviders({
 			url: 'https://slack.com/api/oauth.v2.access'
 		}
 	},
+	snowflake: {
+		// Each customer's administrator creates the integration and hands over
+		// the client. The username comes back with the code exchange.
+		authorizationUrl: (config) =>
+			`${tenantOrigin(config.account, 'snowflakecomputing.com')}/oauth/authorize`,
+		isOIDC: false,
+		isRefreshable: true,
+		PKCEMethod: 'S256',
+		scopeRequired: false,
+		subject: ['username'],
+		subjectBySource: { tokenResponse: ['username'] },
+		subjectType: 'string',
+		tokenRequest: {
+			authIn: 'header',
+			encoding: 'application/x-www-form-urlencoded',
+			url: (config) =>
+				`${tenantOrigin(config.account, 'snowflakecomputing.com')}/oauth/token-request`
+		}
+	},
+	splitwise: {
+		authorizationUrl: 'https://secure.splitwise.com/oauth/authorize',
+		email: ['user', 'email'],
+		isOIDC: false,
+		isRefreshable: false,
+		profileRequest: {
+			authIn: 'header',
+			encoding: 'application/json',
+			method: 'GET',
+			url: 'https://secure.splitwise.com/api/v3.0/get_current_user'
+		},
+		scopeRequired: false,
+		subject: ['user', 'id'],
+		subjectType: 'number',
+		tokenRequest: {
+			authIn: 'body',
+			encoding: 'application/x-www-form-urlencoded',
+			url: 'https://secure.splitwise.com/oauth/token'
+		}
+	},
 	spotify: {
 		authorizationUrl: 'https://accounts.spotify.com/authorize',
 		isOIDC: false,
@@ -1624,6 +2190,35 @@ export const providers = defineProviders({
 			authIn: 'body',
 			encoding: 'application/x-www-form-urlencoded',
 			url: 'https://accounts.spotify.com/api/token'
+		}
+	},
+	square: {
+		authorizationUrl: (config) =>
+			config.environment === 'production'
+				? 'https://connect.squareup.com/oauth2/authorize'
+				: 'https://connect.squareupsandbox.com/oauth2/authorize',
+		isOIDC: false,
+		isRefreshable: true,
+		profileRequest: {
+			authIn: 'header',
+			encoding: 'application/json',
+			method: 'GET',
+			url: (config) =>
+				config.environment === 'production'
+					? 'https://connect.squareup.com/v2/merchants/me'
+					: 'https://connect.squareupsandbox.com/v2/merchants/me'
+		},
+		scopeRequired: true,
+		subject: ['merchant', 'id'],
+		subjectBySource: { tokenResponse: ['merchant_id'] },
+		subjectType: 'string',
+		tokenRequest: {
+			authIn: 'body',
+			encoding: 'application/json',
+			url: (config) =>
+				config.environment === 'production'
+					? 'https://connect.squareup.com/oauth2/token'
+					: 'https://connect.squareupsandbox.com/oauth2/token'
 		}
 	},
 	startgg: {
@@ -1683,6 +2278,21 @@ export const providers = defineProviders({
 			authIn: 'body',
 			encoding: 'application/x-www-form-urlencoded',
 			url: 'https://www.strava.com/oauth/token'
+		}
+	},
+	supabase: {
+		// The person picks one organization; scopes are fixed on the app.
+		authorizationUrl: 'https://api.supabase.com/v1/oauth/authorize',
+		isOIDC: false,
+		isRefreshable: true,
+		PKCEMethod: 'S256',
+		scopeRequired: false,
+		subject: [],
+		subjectType: 'string',
+		tokenRequest: {
+			authIn: 'header',
+			encoding: 'application/x-www-form-urlencoded',
+			url: 'https://api.supabase.com/v1/oauth/token'
 		}
 	},
 	synology: {
@@ -1753,6 +2363,29 @@ export const providers = defineProviders({
 			authIn: 'body',
 			encoding: 'application/x-www-form-urlencoded',
 			url: 'https://v5api.tiltify.com/oauth/token'
+		}
+	},
+	todoist: {
+		authorizationUrl: 'https://app.todoist.com/oauth/authorize',
+		email: ['email'],
+		fullName: ['full_name'],
+		isOIDC: false,
+		isRefreshable: true,
+		PKCEMethod: 'S256',
+		profileRequest: {
+			authIn: 'header',
+			encoding: 'application/json',
+			method: 'GET',
+			url: 'https://api.todoist.com/api/v1/user'
+		},
+		scopeDelimiter: ',',
+		scopeRequired: true,
+		subject: ['id'],
+		subjectType: 'string',
+		tokenRequest: {
+			authIn: 'body',
+			encoding: 'application/x-www-form-urlencoded',
+			url: 'https://api.todoist.com/oauth/access_token'
 		}
 	},
 	tumblr: {
@@ -1830,6 +2463,27 @@ export const providers = defineProviders({
 			url: 'https://api.twitter.com/2/oauth2/token'
 		}
 	},
+	typeform: {
+		// Refresh tokens come only with the `offline` scope.
+		authorizationUrl: 'https://api.typeform.com/oauth/authorize',
+		email: ['email'],
+		isOIDC: false,
+		isRefreshable: true,
+		profileRequest: {
+			authIn: 'header',
+			encoding: 'application/json',
+			method: 'GET',
+			url: 'https://api.typeform.com/me'
+		},
+		scopeRequired: true,
+		subject: ['user_id'],
+		subjectType: 'string',
+		tokenRequest: {
+			authIn: 'body',
+			encoding: 'application/x-www-form-urlencoded',
+			url: 'https://api.typeform.com/oauth/token'
+		}
+	},
 	vk: {
 		authorizationUrl: 'https://oauth.vk.com/authorize',
 		isOIDC: false,
@@ -1884,6 +2538,29 @@ export const providers = defineProviders({
 			action: 'requesttoken'
 		}
 	},
+	wordpresscom: {
+		// WordPress.com has no refresh grant: an expired token means signing in again.
+		authorizationUrl: 'https://public-api.wordpress.com/oauth2/authorize',
+		email: ['email'],
+		fullName: ['display_name'],
+		isOIDC: false,
+		isRefreshable: false,
+		picture: ['avatar_URL'],
+		profileRequest: {
+			authIn: 'header',
+			encoding: 'application/json',
+			method: 'GET',
+			url: 'https://public-api.wordpress.com/rest/v1.1/me'
+		},
+		scopeRequired: false,
+		subject: ['ID'],
+		subjectType: 'number',
+		tokenRequest: {
+			authIn: 'body',
+			encoding: 'application/x-www-form-urlencoded',
+			url: 'https://public-api.wordpress.com/oauth2/token'
+		}
+	},
 	workos: {
 		authorizationUrl: (config) =>
 			`https://${config.domain}/oauth2/authorize`,
@@ -1914,6 +2591,23 @@ export const providers = defineProviders({
 			authIn: 'body',
 			encoding: 'application/x-www-form-urlencoded',
 			url: (config) => `https://${config.domain}/oauth2/token`
+		}
+	},
+	wrike: {
+		// The token answer names the account's host (US or EU data center);
+		// every API call, the person's own record included, goes there, so
+		// there is no fixed profile endpoint.
+		authorizationUrl: 'https://login.wrike.com/oauth2/authorize/v4',
+		isOIDC: false,
+		isRefreshable: true,
+		scopeDelimiter: ',',
+		scopeRequired: false,
+		subject: [],
+		subjectType: 'string',
+		tokenRequest: {
+			authIn: 'body',
+			encoding: 'application/x-www-form-urlencoded',
+			url: 'https://login.wrike.com/oauth2/token'
 		}
 	},
 	yahoo: {
@@ -1973,6 +2667,31 @@ export const providers = defineProviders({
 			authIn: 'body',
 			encoding: 'application/x-www-form-urlencoded',
 			url: 'https://oauth.yandex.com/token'
+		}
+	},
+	zendesk: {
+		authorizationUrl: (config) =>
+			`${tenantOrigin(config.subdomain, 'zendesk.com')}/oauth/authorizations/new`,
+		email: ['user', 'email'],
+		fullName: ['user', 'name'],
+		isOIDC: false,
+		isRefreshable: true,
+		PKCEMethod: 'S256',
+		profileRequest: {
+			authIn: 'header',
+			encoding: 'application/json',
+			method: 'GET',
+			url: (config) =>
+				`${tenantOrigin(config.subdomain, 'zendesk.com')}/api/v2/users/me.json`
+		},
+		scopeRequired: true,
+		subject: ['user', 'id'],
+		subjectType: 'number',
+		tokenRequest: {
+			authIn: 'body',
+			encoding: 'application/x-www-form-urlencoded',
+			url: (config) =>
+				`${tenantOrigin(config.subdomain, 'zendesk.com')}/oauth/tokens`
 		}
 	},
 	zoho: {

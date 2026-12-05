@@ -1,6 +1,6 @@
 {
 	"name": "citra",
-	"version": "0.31.0",
+	"version": "0.32.0",
 	"description": "OAuth 2.0 library for TypeScript",
 	"repository": {
 		"type": "git",

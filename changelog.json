@@ -6,6 +6,25 @@
 			"changes": [
 				{
 					"kind": "added",
+					"summary": "Add 33 OAuth providers: Airtable, Asana, BambooHR, Basecamp, ClickUp, Databricks, DocuSign, Eventbrite, FreshBooks, Gorgias, Gumroad, Harvest, Hugging Face, Intercom, Klaviyo, Mailchimp, Miro, Moneybird, PagerDuty, PostHog, Printful, Sentry, Shippo, Shopify, Snowflake, Splitwise, Square, Supabase, Todoist, Typeform, WordPress.com, Wrike and Zendesk. Tenant hosts (Shopify shop, Zendesk, Gorgias and BambooHR subdomains, Snowflake account, Databricks workspace) are validated to stay on the provider's own domain.",
+					"symbols": [
+						"providers",
+						"providerOptions",
+						"CredentialsMap"
+					]
+				},
+				{
+					"kind": "added",
+					"summary": "ProfileRequestConfig accepts authScheme for header auth (defaults to Bearer; Mailchimp uses OAuth)."
+				}
+			],
+			"date": "2026-12-05",
+			"version": "0.32.0"
+		},
+		{
+			"changes": [
+				{
+					"kind": "added",
 					"summary": "Add Procore OAuth with explicit sandbox or production credentials, authorization code exchange, profile, refresh, and token revocation.",
 					"symbols": [
 						"providers",

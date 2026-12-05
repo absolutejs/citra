@@ -144,7 +144,7 @@ const buildOAuth2Client = async (
 			);
 
 			if (authIn === 'header') {
-				profileHeaders.Authorization = `Bearer ${accessToken}`;
+				profileHeaders.Authorization = `${profileRequest.authScheme ?? 'Bearer'} ${accessToken}`;
 			} else if (authIn === 'body') {
 				if (method !== 'POST')
 					throw new Error(

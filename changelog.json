@@ -5,6 +5,16 @@
 		{
 			"changes": [
 				{
+					"kind": "fixed",
+					"summary": "Slack token revocation works: auth.revoke is called with the token as a bearer header (Slack never reads a JSON body, so revoking silently did nothing), the client secret is no longer sent, and Slack's ok:false is an error unless the token is already dead."
+				}
+			],
+			"date": "2026-12-07",
+			"version": "0.32.1"
+		},
+		{
+			"changes": [
+				{
 					"kind": "added",
 					"summary": "Add 33 OAuth providers: Airtable, Asana, BambooHR, Basecamp, ClickUp, Databricks, DocuSign, Eventbrite, FreshBooks, Gorgias, Gumroad, Harvest, Hugging Face, Intercom, Klaviyo, Mailchimp, Miro, Moneybird, PagerDuty, PostHog, Printful, Sentry, Shippo, Shopify, Snowflake, Splitwise, Square, Supabase, Todoist, Typeform, WordPress.com, Wrike and Zendesk. Tenant hosts (Shopify shop, Zendesk, Gorgias and BambooHR subdomains, Snowflake account, Databricks workspace) are validated to stay on the provider's own domain.",
 					"symbols": [

@@ -24,6 +24,33 @@ const INTERCOM_AUTHORIZATION_URLS = {
 	us: 'https://app.intercom.com/oauth'
 } as const;
 
+/* Slack's Web API reads a token from a form body or a bearer header, never
+ * from JSON, and answers every call with HTTP 200 and `ok`. A token Slack no
+ * longer accepts is already as revoked as it can be. */
+const SLACK_TOKEN_GONE = new Set([
+	'account_inactive',
+	'invalid_auth',
+	'token_expired',
+	'token_revoked'
+]);
+const slackRevocation = {
+	authIn: 'header',
+	encoding: 'application/x-www-form-urlencoded',
+	includeClientCredentials: false,
+	url: 'https://slack.com/api/auth.revoke',
+	validateResponse: (value: unknown) => {
+		if (!value || typeof value !== 'object')
+			throw new Error('Slack revocation returned no answer');
+		if ('ok' in value && value.ok === true) return;
+		const error =
+			'error' in value && typeof value.error === 'string'
+				? value.error
+				: 'unknown_error';
+		if (!SLACK_TOKEN_GONE.has(error))
+			throw new Error(`Slack revocation failed: ${error}`);
+	}
+} as const;
+
 export const providers = defineProviders({
 	'42': {
 		authorizationUrl: 'https://api.intra.42.fr/oauth/authorize',
@@ -2086,12 +2113,7 @@ export const providers = defineProviders({
 			method: 'GET',
 			url: 'https://slack.com/api/users.identity'
 		},
-		revocationRequest: {
-			authIn: 'body',
-			encoding: 'application/json',
-			tokenParamName: 'token',
-			url: 'https://slack.com/api/auth.revoke'
-		},
+		revocationRequest: slackRevocation,
 		scopeRequired: true,
 		subject: ['id'],
 		subjectType: 'string',
@@ -2117,12 +2139,7 @@ export const providers = defineProviders({
 			method: 'POST',
 			url: 'https://slack.com/api/auth.test'
 		},
-		revocationRequest: {
-			authIn: 'body',
-			encoding: 'application/json',
-			tokenParamName: 'token',
-			url: 'https://slack.com/api/auth.revoke'
-		},
+		revocationRequest: slackRevocation,
 		scopeParamName: 'user_scope',
 		scopeRequired: true,
 		subject: ['user_id'],

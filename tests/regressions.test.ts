@@ -24,6 +24,28 @@ describe('provider catalog type coverage', () => {
 		expect(everyProviderHasCredentials).toBe(true);
 	});
 
+	it('opens the HighLevel account chooser with callback, scopes and state', async () => {
+		const redirectUri = 'https://app.example.test/callback';
+		const client = await createOAuth2Client('gohighlevel', {
+			clientId: 'fixture-client',
+			clientSecret: 'fixture-secret',
+			redirectUri
+		});
+		const url = await client.createAuthorizationUrl({
+			scope: ['contacts.readonly', 'opportunities.readonly'],
+			state: 'fixture-state'
+		});
+
+		expect(url.origin + url.pathname).toBe(
+			'https://marketplace.gohighlevel.com/oauth/chooselocation'
+		);
+		expect(url.searchParams.get('redirect_uri')).toBe(redirectUri);
+		expect(url.searchParams.get('state')).toBe('fixture-state');
+		expect(url.searchParams.get('scope')).toBe(
+			'contacts.readonly opportunities.readonly'
+		);
+	});
+
 	it('constructs the four providers that previously resolved to never', async () => {
 		const redirectUri = 'https://app.example.test/callback';
 		const [attio, close, monday, zoho] = await Promise.all([

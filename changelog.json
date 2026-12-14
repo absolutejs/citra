@@ -6,6 +6,19 @@
 			"changes": [
 				{
 					"kind": "fixed",
+					"summary": "Open the HighLevel account chooser for authorization so existing agency installations can select a sub-account.",
+					"symbols": [
+						"providers"
+					]
+				}
+			],
+			"date": "2026-12-14",
+			"version": "0.32.2"
+		},
+		{
+			"changes": [
+				{
+					"kind": "fixed",
 					"summary": "Slack token revocation works: auth.revoke is called with the token as a bearer header (Slack never reads a JSON body, so revoking silently did nothing), the client secret is no longer sent, and Slack's ok:false is an error unless the token is already dead.",
 					"symbols": [
 						"providers"

@@ -937,8 +937,10 @@ export const providers = defineProviders({
 		}
 	},
 	gohighlevel: {
+		// The v2 listing can show only Uninstall for an existing agency app.
+		// The account chooser lets the member authorize a specific location.
 		authorizationUrl:
-			'https://marketplace.gohighlevel.com/v2/oauth/chooselocation',
+			'https://marketplace.gohighlevel.com/oauth/chooselocation',
 		isOIDC: false,
 		isRefreshable: true,
 		profileRequest: {

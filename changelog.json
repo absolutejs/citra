@@ -6,6 +6,19 @@
 			"changes": [
 				{
 					"kind": "fixed",
+					"summary": "Decode JWT and OIDC JSON as UTF-8 so multilingual identity fields retain their spelling",
+					"symbols": [
+						"verifyIdToken"
+					]
+				}
+			],
+			"date": "2026-12-23",
+			"version": "0.32.3"
+		},
+		{
+			"changes": [
+				{
+					"kind": "fixed",
 					"summary": "Open the HighLevel account chooser for authorization so existing agency installations can select a sub-account.",
 					"symbols": [
 						"providers"

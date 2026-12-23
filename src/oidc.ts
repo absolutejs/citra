@@ -1,4 +1,5 @@
 import { createS256CodeChallenge } from './arctic-utils';
+import { decodeJsonText } from './jsonText';
 import { OAuth2TokenResponse } from './types';
 import {
 	createOAuth2FetchError,
@@ -59,11 +60,7 @@ const fetchJson = async (url: string) => {
 };
 
 const decodeJsonSegment = (segment: string) => {
-	const decoded = decodeBase64(segment);
-	if (typeof decoded !== 'string') {
-		throw new Error('Expected a base64url-encoded JWT segment');
-	}
-
+	const decoded = decodeJsonText(segment);
 	const parsed: unknown = JSON.parse(decoded);
 	if (typeof parsed !== 'object' || parsed === null) {
 		throw new Error('Expected a JWT segment to decode to a JSON object');

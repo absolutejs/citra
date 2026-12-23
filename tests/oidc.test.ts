@@ -1,6 +1,7 @@
+import { Buffer } from 'node:buffer';
 import { describe, expect, test } from 'bun:test';
 import { createOIDCClient, verifyIdToken } from '../src/oidc';
-import { encodeBase64 } from '../src/utils';
+import { decodeJWT, encodeBase64 } from '../src/utils';
 
 const MS_PER_SECOND = 1000;
 const ONE_HOUR_SECONDS = 3600;
@@ -10,7 +11,9 @@ const ISSUER = 'https://idp.example.com';
 const AUDIENCE = 'client-123';
 
 const toBase64Url = (input: string | Uint8Array) =>
-	encodeBase64(input)
+	encodeBase64(
+		typeof input === 'string' ? new TextEncoder().encode(input) : input
+	)
 		.replace(/\+/g, '-')
 		.replace(/\//g, '_')
 		.replace(/=+$/, '');
@@ -126,6 +129,7 @@ describe('createOIDCClient', () => {
 describe('verifyIdToken (RS256)', () => {
 	test('accepts a correctly signed token and returns its claims', async () => {
 		const idToken = await buildIdToken({
+			additionalClaims: { name: 'Sören 李明' },
 			alg: 'RS256',
 			kid: 'rsa-key',
 			signingKey: rsaKeyPair.privateKey,
@@ -140,6 +144,7 @@ describe('verifyIdToken (RS256)', () => {
 			jwks: [rsaJwk]
 		});
 
+		expect(claims.name).toBe('Sören 李明');
 		expect(claims.sub).toBe('user-789');
 		expect(claims.iss).toBe(ISSUER);
 	});
@@ -348,4 +353,22 @@ describe('verifyIdToken (ES256)', () => {
 			})
 		).rejects.toThrow('No JWKS key');
 	});
+});
+
+test('JWT JSON preserves Unicode and rejects invalid UTF-8', () => {
+	for (const name of [
+		'Sören',
+		'José',
+		'Łukasz',
+		'李明',
+		'نورا',
+		'🌿',
+		'e\u0301',
+		'Alex'
+	]) {
+		const payload = toBase64Url(JSON.stringify({ name }));
+		expect(decodeJWT(`fixture.${payload}.fixture`).name).toBe(name);
+	}
+	const invalid = toBase64Url(Buffer.from('{"x":"\xff"}', 'latin1'));
+	expect(() => decodeJWT(`fixture.${invalid}.fixture`)).toThrow();
 });

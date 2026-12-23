@@ -1,4 +1,4 @@
-import { BASE64_BLOCK_SIZE } from './constants';
+import { decodeJsonText } from './jsonText';
 import { isExpectedType, isObject } from './typeGuards';
 import {
 	OAuth2RequestOptions,
@@ -114,28 +114,7 @@ export const createOAuth2Request = ({
 		method: 'POST'
 	});
 };
-export const decodeBase64 = (input: string, toUint8Array = false) => {
-	const b64 =
-		input.replace(/-/g, '+').replace(/_/g, '/') +
-		'=='.slice(
-			0,
-			(BASE64_BLOCK_SIZE - (input.length % BASE64_BLOCK_SIZE)) %
-				BASE64_BLOCK_SIZE
-		);
-
-	const raw = atob(b64);
-
-	if (!toUint8Array) {
-		return raw;
-	}
-
-	const bytes = new Uint8Array(raw.length);
-	for (let i = 0; i < raw.length; i++) {
-		bytes[i] = raw.charCodeAt(i);
-	}
-
-	return bytes;
-};
+export { decodeBase64 } from './jsonText';
 export const decodeJWT = (tokenString: string) => {
 	const [headerSegment, payloadSegment, signatureSegment] =
 		tokenString.split('.');
@@ -143,10 +122,7 @@ export const decodeJWT = (tokenString: string) => {
 		throw new Error('Invalid JWT format');
 	}
 
-	const decodedPayload = decodeBase64(payloadSegment);
-	if (typeof decodedPayload !== 'string') {
-		throw new Error('Expected JWT payload to be a UTF-8 string');
-	}
+	const decodedPayload = decodeJsonText(payloadSegment);
 
 	const claims: Record<string, unknown> = JSON.parse(decodedPayload);
 

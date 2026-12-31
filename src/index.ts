@@ -206,6 +206,7 @@ const buildOAuth2Client = async (
 				authIn,
 				body: params,
 				clientId,
+				clientIdParamName: meta.clientIdParamName,
 				clientSecret: clientSecretValue,
 				encoding,
 				url: tokenUrl
@@ -296,7 +297,10 @@ const buildOAuth2Client = async (
 				const hasAuthorizationHeader =
 					revocationHeaders.has('Authorization');
 				if (includeClientCredentials && !hasAuthorizationHeader)
-					bodyWithToken.set('client_id', clientId);
+					bodyWithToken.set(
+						meta.clientIdParamName ?? 'client_id',
+						clientId
+					);
 				if (
 					includeClientCredentials &&
 					!hasAuthorizationHeader &&
@@ -310,6 +314,7 @@ const buildOAuth2Client = async (
 							: 'body',
 					body: bodyWithToken,
 					clientId,
+					clientIdParamName: meta.clientIdParamName,
 					clientSecret,
 					encoding,
 					headers: revocationHeaders,
@@ -385,6 +390,7 @@ const buildOAuth2Client = async (
 				authIn,
 				body: payload,
 				clientId: config.clientId,
+				clientIdParamName: meta.clientIdParamName,
 				clientSecret: await resolveClientSecret(),
 				encoding,
 				url: tokenUrl

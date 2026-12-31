@@ -103,6 +103,7 @@ export type OAuth2RequestOptions = {
 	encoding: 'application/x-www-form-urlencoded' | 'application/json';
 	headers?: HeadersInit;
 	clientId: string;
+	clientIdParamName?: string;
 	clientSecret?: string;
 };
 
@@ -289,6 +290,9 @@ export type ProviderConfig<Credentials = AnyProviderCredentials> = {
 	// The authorize-URL query param the requested scopes are sent under. Defaults to
 	// `scope`; Slack's user-token oauth/v2 flow uses `user_scope`.
 	scopeParamName?: string;
+	// What the token and revocation endpoints call the client id. Defaults to
+	// `client_id`; TikTok uses `client_key`.
+	clientIdParamName?: string;
 	// Scope join delimiter in the authorize URL. Defaults to a space; Withings uses ','.
 	scopeDelimiter?: string;
 	// Dotted path to the access token in the token response when it is NOT the top-level

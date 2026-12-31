@@ -5,6 +5,28 @@
 		{
 			"changes": [
 				{
+					"kind": "added",
+					"summary": "clientIdParamName, for a provider that calls the client id something else",
+					"symbols": [
+						"OAuth2RequestOptions",
+						"ProviderConfig",
+						"createOAuth2Request"
+					]
+				},
+				{
+					"kind": "fixed",
+					"summary": "TikTok asks TikTok (not Douyin) who someone is and sends client_key and comma-separated scopes; Amazon Cognito opens the customer's own domain; Keycloak reads the realm's userinfo; Polar AccessLink reads the person from the token response",
+					"symbols": [
+						"providers"
+					]
+				}
+			],
+			"date": "2026-12-31",
+			"version": "0.32.4"
+		},
+		{
+			"changes": [
+				{
 					"kind": "fixed",
 					"summary": "Decode JWT and OIDC JSON as UTF-8 so multilingual identity fields retain their spelling",
 					"symbols": [

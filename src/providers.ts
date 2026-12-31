@@ -132,7 +132,8 @@ export const providers = defineProviders({
 		}
 	},
 	amazoncognito: {
-		authorizationUrl: 'https://${domain}/oauth2/authorize',
+		authorizationUrl: (config) =>
+			`https://${config.domain}/oauth2/authorize`,
 		isOIDC: true,
 		isRefreshable: true,
 		PKCEMethod: 'S256',
@@ -1233,7 +1234,8 @@ export const providers = defineProviders({
 			authIn: 'header',
 			encoding: 'application/json',
 			method: 'GET',
-			url: 'https://api.kick.com/v1/user'
+			url: (config) =>
+				`${config.realmURL}/protocol/openid-connect/userinfo`
 		},
 		revocationRequest: {
 			authIn: 'body',
@@ -1242,7 +1244,7 @@ export const providers = defineProviders({
 			url: (config) => `${config.realmURL}/protocol/openid-connect/revoke`
 		},
 		scopeRequired: false,
-		subject: ['id'],
+		subject: ['sub'],
 		subjectType: 'string',
 		tokenRequest: {
 			authIn: 'body',
@@ -1854,10 +1856,11 @@ export const providers = defineProviders({
 			encoding: 'application/json',
 			method: 'GET',
 			url: 'https://www.polaraccesslink.com/v3/users/me'
-			// TODO: Implement Polar AccessLink profile request which needs an additional user ID parameter
 		},
 		scopeRequired: false,
+		// Only the token response names the person.
 		subject: ['x_user_id'],
+		subjectBySource: { tokenResponse: ['x_user_id'] },
 		subjectType: 'number',
 		tokenRequest: {
 			authIn: 'header',
@@ -2338,6 +2341,7 @@ export const providers = defineProviders({
 	},
 	tiktok: {
 		authorizationUrl: 'https://www.tiktok.com/v2/auth/authorize',
+		clientIdParamName: 'client_key',
 		createAuthorizationURLSearchParams: (config) => ({
 			client_key: config.clientId
 		}),
@@ -2345,19 +2349,26 @@ export const providers = defineProviders({
 		isRefreshable: true,
 		PKCEMethod: 'S256',
 		profileRequest: {
-			authIn: 'query',
+			authIn: 'header',
 			encoding: 'application/json',
 			method: 'GET',
-			url: 'https://open.douyin.com/oauth/userinfo'
+			searchParams: [['fields', 'open_id,avatar_url,display_name']],
+			url: 'https://open.tiktokapis.com/v2/user/info/'
 		},
 		revocationRequest: {
 			authIn: 'body',
-			encoding: 'application/json',
+			encoding: 'application/x-www-form-urlencoded',
+			includeClientCredentials: true,
 			tokenParamName: 'token',
 			url: 'https://open.tiktokapis.com/v2/oauth/revoke/'
 		},
+		scopeDelimiter: ',',
 		scopeRequired: false,
-		subject: ['data', 'open_id'],
+		subject: ['data', 'user', 'open_id'],
+		subjectBySource: {
+			profile: ['data', 'user', 'open_id'],
+			tokenResponse: ['open_id']
+		},
 		subjectType: 'string',
 		tokenRequest: {
 			authIn: 'body',

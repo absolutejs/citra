@@ -50,6 +50,7 @@ export const createOAuth2Request = ({
 	headers,
 	encoding,
 	clientId,
+	clientIdParamName = 'client_id',
 	clientSecret
 }: OAuth2RequestOptions) => {
 	const oauthHeaders = new Headers(headers);
@@ -80,7 +81,7 @@ export const createOAuth2Request = ({
 			body instanceof URLSearchParams
 				? Object.fromEntries(body.entries())
 				: { ...body };
-		if (authIn === 'body') jsonBody.client_id = clientId;
+		if (authIn === 'body') jsonBody[clientIdParamName] = clientId;
 		if (authIn === 'body' && clientSecret)
 			jsonBody.client_secret = clientSecret;
 
@@ -104,7 +105,7 @@ export const createOAuth2Request = ({
 	const params = new URLSearchParams(entries);
 
 	if (authIn === 'body') {
-		params.set('client_id', clientId);
+		params.set(clientIdParamName, clientId);
 		void (clientSecret && params.set('client_secret', clientSecret));
 	}
 

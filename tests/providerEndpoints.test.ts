@@ -126,3 +126,25 @@ it('reads a Polar Flow person from the token response', () => {
 		})
 	).toHaveProperty('x_user_id', POLAR_USER);
 });
+
+it('finds the person in any OIDC id token, where the standard puts them', () => {
+	const missing = Object.entries(providers)
+		.filter(([, provider]) => provider.isOIDC)
+		.filter(([, provider]) => {
+			const identity = normalizeProviderIdentity({
+				identity: { sub: 'person' },
+				providerConfiguration: provider,
+				source: 'idToken'
+			});
+
+			return (
+				extractPropFromIdentity(
+					identity,
+					provider.subject,
+					provider.subjectType
+				) !== 'person'
+			);
+		})
+		.map(([name]) => name);
+	expect(missing).toEqual([]);
+});

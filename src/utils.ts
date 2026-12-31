@@ -314,12 +314,16 @@ export const extractPropFromIdentity: ExtractPropFromIdentity = (
 	return value;
 };
 
+/** Where a person's id is in what a provider sent. Every OIDC id token has it in `sub`,
+ *  whatever the provider's own profile calls it. */
 export const getProviderSubjectKeys = (
 	providerConfiguration: ProviderConfig,
 	source: 'idToken' | 'profile' | 'tokenResponse'
 ) =>
 	providerConfiguration.subjectBySource?.[source] ??
-	providerConfiguration.subject;
+	(source === 'idToken' && providerConfiguration.isOIDC
+		? ['sub']
+		: providerConfiguration.subject);
 
 const setPropInIdentity = (
 	identity: Record<string, unknown>,

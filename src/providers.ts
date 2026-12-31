@@ -599,7 +599,7 @@ export const providers = defineProviders({
 		isRefreshable: true,
 		PKCEMethod: 'S256',
 		scopeRequired: true,
-		subject: [],
+		subject: ['sub'],
 		subjectType: 'string',
 		tokenRequest: {
 			authIn: 'body',

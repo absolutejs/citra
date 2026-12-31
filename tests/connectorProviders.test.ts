@@ -43,14 +43,17 @@ test('tenant providers send every request to the configured tenant', async () =>
 });
 
 test('tenant names that would leave the provider domain are refused', async () => {
-	for (const subdomain of ['evil.com/x', 'a@b', 'a..b', '-a', ''])
-		expect(
-			createOAuth2Client('zendesk', { ...base, subdomain })
-		).rejects.toThrow();
-	expect(
+	await Promise.all(
+		['evil.com/x', 'a@b', 'a..b', '-a', ''].map(async (subdomain) => {
+			await expect(
+				createOAuth2Client('zendesk', { ...base, subdomain })
+			).rejects.toThrow();
+		})
+	);
+	await expect(
 		createOAuth2Client('shopify', { ...base, shop: 'shop.evil.com' })
 	).rejects.toThrow();
-	expect(
+	await expect(
 		createOAuth2Client('databricks', { ...base, host: 'https://evil.com' })
 	).rejects.toThrow();
 	const shop = await createOAuth2Client('shopify', {

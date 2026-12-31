@@ -307,7 +307,7 @@ describe('Withings signed revocation', () => {
 			redirectUri: 'https://app.example.test/callback'
 		});
 
-		expect(
+		await expect(
 			client.revokeToken(
 				// @ts-expect-error Withings revocation requires a numeric userid.
 				'access-token'
@@ -341,7 +341,7 @@ describe('Withings signed revocation', () => {
 				redirectUri: 'https://app.example.test/callback'
 			});
 
-			expect(client.revokeToken(WITHINGS_USER_ID)).rejects.toThrow(
+			await expect(client.revokeToken(WITHINGS_USER_ID)).rejects.toThrow(
 				'Invalid HMAC signature'
 			);
 		} finally {
